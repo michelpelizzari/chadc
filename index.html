@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chá de Casa Nova 🎁</title>
+
+  <!-- Metas para reduzir cache -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <style>
+    /* ==== Seu CSS ==== */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f7dfe5;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Flores decorativas */
+    .flower-left-top, .flower-right-top, .flower-left-bottom, .flower-right-bottom {
+      position: fixed;
+      width: 150px;
+      height: auto;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .flower-left-top { top: 0; left: 20px; }
+    .flower-right-top { top: 0; right: 0; transform: scaleX(-1); }
+    .flower-left-bottom { bottom: 0; left: 20px; transform: scaleY(-1); }
+    .flower-right-bottom { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+    header { text-align:center; margin-bottom: 24px; position: relative; z-index:1; }
+    h1 { margin: 0; font-size: 2.4em; color: #ff6f91; }
+
+    .container { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; position: relative; z-index:1; }
+    .card {
+      background: #fff8f0;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      padding: 20px;
+      width:340px;
+      transition: transform 0.2s;
+      position: relative; z-index:1;
+    }
+    .card:hover { transform: translateY(-5px); }
+
+    ul{ list-style:none; padding:0; margin:0; }
+    li{
+      display:flex; justify-content:space-between; align-items:center;
+      padding:12px; border-radius:10px; margin-bottom:12px;
+      background:#fff3f0; border:1px solid #ffd6d6;
+      transition: background 0.2s;
+      font-size:14px;
+    }
+    li:hover { background: #ffeaea; }
+
+    .item-number { font-size:10px; color:#888; margin-right:6px; }
+
+    button {
+      border: none;
+      padding:8px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+      transition: all 0.2s;
+    }
+
+    .btn-add {
+      width:50px; height:50px; font-size:24px; line-height:0;
+      display:inline-flex; align-items:center; justify-content:center;
+      background:#ff6f91; color:#fff; border-radius:12px;
+      box-shadow: 0 6px 14px rgba(255,111,145,0.3);
+    }
+    .btn-add:hover { transform: scale(1.1); }
+
+    .btn-removeItem {
+      width:50px; height:50px; font-size:24px; background:#ff3c38; color:#fff; border-radius:12px;
+      display:inline-flex; align-items:center; justify-content:center;
+      box-shadow:0 6px 14px rgba(255,60,56,0.3);
+    }
+    .btn-removeItem:hover { transform: scale(1.1); }
+
+    .btn-reserve { background:#0b76ff; color:white; padding:6px 14px; border-radius:12px; }
+    .btn-reserve:hover { transform: scale(1.05); }
+
+    .btn-remove { background:#ff3c38; color:white; padding:6px 14px; border-radius:12px; margin-left:8px; }
+    .btn-remove:hover { transform: scale(1.05); }
+
+    .muted { color: #555; font-size:14px; }
+    .small { font-size:13px; color:#555; }
+    .reservedBy { font-size:13px; color:#333; }
+    .qty-badge { background:#ffb6c1; color:#fff; padding:4px 8px; border-radius:8px; font-weight:700; font-size:13px; }
+
+    .top-row { display:flex; gap:16px; align-items:center; justify-content:center; margin-bottom:16px; position: relative; z-index:1; }
+
+    /* Botão hamburguer */
+    .menu-btn {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      width: 48px;
+      height: 40px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: none;
+      border: none;
+      z-index: 1001;
+    }
+    .menu-btn span {
+      display: block;
+      height: 5px;
+      border-radius: 4px;
+      background: #ffffff;
+      transition: 0.3s;
+    }
+    .menu-btn.open span:nth-child(1) { transform: rotate(45deg) translate(6px, 6px); }
+    .menu-btn.open span:nth-child(2) { opacity: 0; }
+    .menu-btn.open span:nth-child(3) { transform: rotate(-45deg) translate(7px, -7px); }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.3);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease;
+      z-index: 900;
+    }
+    .overlay.show { opacity: 1; visibility: visible; }
+
+    /* Menu lateral */
+    .menu {
+      position: fixed;
+      top: 0;
+      left: -260px;
+      width: 240px;
+      height: 100%;
+      background: #fff8f0;
+      box-shadow: 4px 0 15px rgba(0,0,0,0.15);
+      padding: 60px 20px;
+      transition: left 0.3s ease;
+      z-index: 1000;
+      border-radius: 0 16px 16px 0;
+    }
+    .menu.open { left: 0; }
+    .menu h3 {
+      margin: 0 0 20px;
+      color: #ff6f91;
+      font-size: 1.2em;
+      border-bottom: 1px solid #ffd6d6;
+      padding-bottom: 8px;
+    }
+    .menu button {
+      display: block;
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 16px;
+      color: #444;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .menu button:hover { background: #ffeaea; }
+
+    /* Modal */
+    .modal-bg {
+      display:none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.4);
+      justify-content:center;
+      align-items:center;
+      z-index: 2000;
+    }
+    .modal {
+      background: #fff8f0;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 320px;
+      width: 90%;
+      text-align: center;
+    }
+    .modal h3 { color: #ff6f91; margin-bottom: 16px; }
+    .modal input {
+      width: 80%;
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 12px;
+      border: 1px solid #ffd6d6;
+      font-size: 16px;
+      text-align: center;
+    }
+    .modal button {
+      background: #ff6f91;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 12px;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+    .modal button:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <!-- Flores decorativas -->
+  <img src="flor-topo.png" class="flower-left-top" alt="Flores canto superior esquerdo">
+  <img src="flor-topo.png" class="flower-right-top" alt="Flores canto superior direito">
+  <img src="flor-topo.png" class="flower-left-bottom" alt="Flores canto inferior esquerdo">
+  <img src="flor-topo.png" class="flower-right-bottom" alt="Flores canto inferior direito">
+
+  <header>
+    <button class="menu-btn" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </button>
+    <h1>Chá de Casa Nova 🎉</h1>
+    <p class="muted">Escolha um presente e reserve no seu nome.</p>
+    <p style="text-align:center; font-weight:bold; font-size:1.2em;">Michel e Vanessa</p>
+  </header>
+
+  <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+  <div class="menu" id="menu">
+    <h3>Categorias</h3>
+    <button onclick="filtrarCategoria('Cozinha')">🍳 Itens de Cozinha</button>
+    <button onclick="filtrarCategoria('Banheiro')">🛁 Itens de Banheiro</button>
+    <button onclick="filtrarCategoria('Quarto')">🛏 Itens de Quarto</button>
+    <button onclick="filtrarCategoria('Todos')">📋 Mostrar Todos</button>
+  </div>
+
+  <div class="top-row">
+    <button id="addBtn" class="btn-add" title="Adicionar item">+</button>
+    <button id="removeItemBtn" class="btn-removeItem" title="Remover item">−</button>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>Presentes disponíveis</h3>
+      <ul id="availableList"></ul>
+      <p id="emptyAvailable" class="small muted" style="display:none">Nenhum presente disponível.</p>
+    </div>
+
+    <div class="card">
+      <h3>Presentes reservados</h3>
+      <ul id="reservedList"></ul>
+      <p id="emptyReserved" class="small muted" style="display:none">Nenhum presente reservado.</p>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal" id="modalContent">
+      <h3 id="modalTitle"></h3>
+      <input type="text" id="modalInput" placeholder="">
+      <button id="modalBtn">Confirmar</button>
+    </div>
+  </div>
+
+  <!-- Modal de instruções -->
+  <div class="modal-bg" id="instructionModal">
+    <div class="modal">
+      <h3>Como funciona o site 🔔</h3>
+      <p>🎨 Cores preferenciais dos itens: Preto, Branco e Cinza.</p>
+      <p>🔑 Para remover um item adicionado, use a senha <strong>1234</strong>.</p>
+      <p>📂 Ao lado, você pode filtrar por categorias:Cozinha, Banheiro e Quarto.</p>
+      <button onclick="document.getElementById('instructionModal').style.display='none'">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Sininho branco / Instruções -->
+  <div id="instructionBell" style="
+      position: fixed; 
+      top: 16px; 
+      left: 1150px;
+      right: 16px; 
+      cursor: pointer; 
+      z-index: 1001;">
+      <img src="https://img.icons8.com/ios-filled/50/ffffff/bell.png" 
+           alt="Instruções" 
+           title="Clique para instruções" 
+           style="width:40px; height:40px;">
+  </div>
+
+  <script>
+    // ==== Seu JS interno ====
+    const ADMIN_PASSWORD = "7083";
+    const USER_PASSWORD  = "1234";
+    const KEY_AVAILABLE = "cha_available";
+    const KEY_RESERVED  = "cha_reserved";
+    let filtroAtual = "Todos";
+
+    function toggleMenu() {
+      document.querySelector(".menu-btn").classList.toggle("open");
+      document.getElementById("menu").classList.toggle("open");
+      document.getElementById("overlay").classList.toggle("show");
+    }
+    function filtrarCategoria(cat) { filtroAtual = cat; render(); toggleMenu(); }
+
+    function loadData() {
+      const avail = JSON.parse(localStorage.getItem(KEY_AVAILABLE) || 'null');
+      const resv = JSON.parse(localStorage.getItem(KEY_RESERVED) || 'null');
+      return {
+        available: Array.isArray(avail) ? avail : [
+          { name: "Liquidificador", qty: 1, categoria: "Cozinha" },
+          { name: "Jogo de copos (6)", qty: 3, categoria: "Cozinha" },
+          { name: "Frigideira média", qty: 2, categoria: "Cozinha" },
+          { name: "Jogo de toalhas", qty: 2, categoria: "Banheiro" },
+          { name: "Travesseiro", qty: 2, categoria: "Quarto" }
+        ],
+        reserved: Array.isArray(resv) ? resv : []
+      };
+    }
+
+    function saveData(available,reserved) {
+      localStorage.setItem(KEY_AVAILABLE, JSON.stringify(available));
+      localStorage.setItem(KEY_RESERVED, JSON.stringify(reserved));
+    }
+
+    function render() {
+      const { available, reserved } = loadData();
+      const availEl = document.getElementById("availableList");
+      const resEl   = document.getElementById("reservedList");
+      const emptyA  = document.getElementById("emptyAvailable");
+      const emptyR  = document.getElementById("emptyReserved");
+
+      availEl.innerHTML = "";
+      resEl.innerHTML = "";
+
+      let listaDisponivel = filtroAtual === "Todos" ? available : available.filter(i=>i.categoria===filtroAtual);
+      let listaReservada = filtroAtual === "Todos" ? reserved : reserved.filter(i=>i.categoria===filtroAtual);
+
+      emptyA.style.display = listaDisponivel.length===0 ? "block" : "none";
+      emptyR.style.display = listaReservada.length===0 ? "block" : "none";
+
+      listaDisponivel.forEach((item, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="item-number">${idx+1}</span><div><strong>${item.name}</strong> <div class="small">Disponível: <span class="qty-badge">${item.qty}</span></div></div>`;
+        const btn = document.createElement("button");
+        btn.className = "btn-reserve";
+        btn.textContent = "Reservar";
+        btn.onclick = () => reserveItem(idx);
+        li.appendChild(btn);
+        availEl.appendChild(li);
+      });
+
+      listaReservada.forEach((rItem, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<div><strong>${rItem.name}</strong> 
+          <div class="small">Quantidade: <span class="qty-badge">${rItem.qty}</span></div>
+          <div class="reservedBy">Reservado por: ${escapeHtml(rItem.reservedBy)}</div></div>`;
+        const btn = document.createElement("button");
+        btn.className = "btn-remove";
+        btn.textContent = "Remover";
+        btn.onclick = () => removeReservation(idx);
+        li.appendChild(btn);
+        resEl.appendChild(li);
+      });
+    }
+
+    function showModal(title, placeholder, callback, inputType="text") {
+      const modalBg = document.getElementById("modalBg");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalInput = document.getElementById("modalInput");
+      const modalBtn = document.getElementById("modalBtn");
+      modalTitle.textContent = title;
+      modalInput.placeholder = placeholder;
+      modalInput.value = "";
+      modalInput.type = inputType;
+      modalBg.style.display = "flex";
+      modalBtn.onclick = () => { modalBg.style.display = "none"; callback(modalInput.value); };
+    }
+
+    document.getElementById("addBtn").addEventListener("click",()=>{
+      showModal("Senha Administrador","Digite a senha de 4 dígitos", pwd=>{
+        if(pwd!==ADMIN_PASSWORD){ alert("Senha incorreta!"); return; }
+        showModal("Adicionar Item","Nome do presente:", itemName=>{
+          if(!itemName) return;
+          showModal("Quantidade","Quantidade:", qty=>{
+            qty = parseInt(qty,10);
+            if(isNaN(qty)||qty<=0){ alert("Quantidade inválida."); return; }
+            showModal("Categoria","Cozinha / Banheiro / Quarto", cat=>{
+              const data = loadData();
+              data.available.push({ name:itemName.trim(), qty:qty, categoria:cat.trim()||"Cozinha" });
+              saveData(data.available,data.reserved);
+              render();
+            });
+          });
+        });
+      });
+    });
+
+    document.getElementById("removeItemBtn").addEventListener("click",()=>{
+      showModal("Senha Administrador","Digite a senha de 4 dígitos", pwd=>{
+        if(pwd!==ADMIN_PASSWORD){ alert("Senha incorreta!"); return; }
+        const data = loadData();
+        if(data.available.length===0){ alert("Não há itens disponíveis."); return; }
+        let names = data.available.map((it,i)=>`${i+1}. ${it.name} (Qtd:${it.qty})`).join("\n");
+        showModal("Escolha item","Digite o número do item a remover", choice=>{
+          choice = parseInt(choice,10);
+          if(isNaN(choice)||choice<1||choice>data.available.length){ alert("Escolha inválida."); return; }
+          const removedItem = data.available.splice(choice-1,1)[0];
+          saveData(data.available,data.reserved);
+          alert(`Item "${removedItem.name}" removido com sucesso.`);
+          render();
+        });
+      });
+    });
+
+    function reserveItem(index){
+      const data = loadData();
+      let lista = filtroAtual==="Todos"?data.available:data.available.filter(i=>i.categoria===filtroAtual);
+      const item = lista[index];
+      showModal("Seu Nome","Digite seu nome para reservar", name=>{
+        if(!name||!name.trim()) return;
+        showModal(`Quantidade (1 a ${item.qty})`,"Quantidade", qty=>{
+          qty = parseInt(qty,10);
+          if(isNaN(qty)||qty<=0||qty>item.qty){ alert("Quantidade inválida."); return; }
+          item.qty -= qty;
+          if(item.qty===0) data.available = data.available.filter(i=>i.name!==item.name);
+          data.reserved.push({ name:item.name, qty:qty, reservedBy:name.trim(), categoria:item.categoria });
+          saveData(data.available,data.reserved);
+          render();
+        }, "number");
+      });
+    }
+
+    function removeReservation(index){
+      const data = loadData();
+      const resItem = data.reserved[index];
+      showModal("Nome da reserva","Digite o nome usado na reserva", name=>{
+        if(!name||name.trim()!==resItem.reservedBy){ alert("Nome não confere."); return; }
+        showModal("Senha","Digite a senha de 4 dígitos para remover", pwd=>{
+          if(pwd!==USER_PASSWORD){ alert("Senha incorreta!"); return; }
+          const existingIndex = data.available.findIndex(it=>it.name===resItem.name);
+          if(existingIndex>=0) data.available[existingIndex].qty+=resItem.qty;
+          else data.available.push({ name: resItem.name, qty: resItem.qty, categoria: resItem.categoria });
+          data.reserved.splice(index,1);
+          saveData(data.available,data.reserved);
+          render();
+        });
+      });
+    }
+
+    function escapeHtml(unsafe){ return unsafe.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+
+    // Sininho branco / efeito piscar infinito
+    const bell = document.getElementById('instructionBell');
+    let isVisible = true;
+    function blinkBell() {
+      isVisible = !isVisible;
+      bell.style.opacity = isVisible ? "1" : "0.6"; 
+      setTimeout(blinkBell, 800); 
+    }
+    window.addEventListener('load', blinkBell);
+    bell.addEventListener('click', ()=>{
+      document.getElementById('instructionModal').style.display='flex';
+    });
+
+    render();
+
+    // ==== Anti-cache para imagens e CSS ====
+    const cacheBuster = Date.now();
+    document.querySelectorAll("img").forEach(img => {
+      const url = new URL(img.src, window.location.origin);
+      url.searchParams.set("v", cacheBuster);
+      img.src = url.toString();
+    });
+    document.querySelectorAll("link[rel='stylesheet']").forEach(link => {
+      const url = new URL(link.href, window.location.origin);
+      url.searchParams.set("v", cacheBuster);
+      link.href = url.toString();
+    });
+  </script>
+</body>
+</html>

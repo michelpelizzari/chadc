@@ -1,0 +1,7 @@
+[
+  {"id":1, "nome":"Liquidificador", "categoria":"Cozinha", "disponivel":true},
+  {"id":2, "nome":"Jogo de copos (6)", "categoria":"Cozinha", "disponivel":false},
+  {"id":3, "nome":"Frigideira média", "categoria":"Cozinha", "disponivel":true},
+  {"id":4, "nome":"Jogo de toalhas", "categoria":"Banheiro", "disponivel":true},
+  {"id":5, "nome":"Travesseiro", "categoria":"Quarto", "disponivel":true}
+]
